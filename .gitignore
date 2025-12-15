@@ -1,0 +1,31 @@
+# Ignore temporary files, compiled classes, and crash logs
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+
+# Maven-specific ignores
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+# Ignore the Maven wrapper binary jar, but keep the wrapper scripts/config
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA-specific ignores
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Other common OS-specific files
+.DS_Store # Mac
+Thumbs.db # Windows

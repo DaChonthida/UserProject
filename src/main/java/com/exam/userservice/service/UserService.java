@@ -7,62 +7,65 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.stream.IntStream;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class UserService {
 
-    List<User> users = new ArrayList<>();
+    Map<Long,User> users = new HashMap<>();
 
     public List<User> getAllUsers() {
-        return users;
+        return new ArrayList<>(users.values());
     }
 
     public User getUserById(Long id) {
-        int index = findUserIndex(id);
-        return users.get(index);
+        checkExisting(id);
+        return users.get(id);
     }
 
     public User createUser(User user) throws IllegalStateException {
         Long userId = user.getId();
-        boolean isExisting = users.stream().anyMatch(item -> item.getId().equals(userId));
+        boolean isExisting = users.containsKey(userId);
         if(isExisting) {
             log.error("User with ID {} already existing.", userId);
             throw new IllegalStateException(String.format("User with ID %d already existing.", userId));
         }
-        users.add(user);
+        users.put(userId, user);
         return user;
     }
 
     public User updateUser(Long id, UserDetail user) {
-        int index = findUserIndex(id);
+        checkExisting(id);
         User updateRequest = new User();
         BeanUtils.copyProperties(user, updateRequest);
         updateRequest.setId(id);
 
-        users.set(index, updateRequest);
-        return users.get(index);
+        users.put(id, updateRequest);
+        return users.get(id);
     }
 
     public void deleteUser(Long id) {
-        int index = findUserIndex(id);
-        users.remove(index);
+        checkExisting(id);
+        users.remove(id);
     }
 
     public void initialUsers(List<User> startList) {
-        users.addAll(startList);
+        if (users.isEmpty()) {
+            users = startList.stream()
+                    .collect(Collectors.toMap(User::getId, user -> user));
+        }
     }
 
-    private int findUserIndex(long id)  {
-        return IntStream.range(0, users.size())
-                .filter(i -> {
-                    User currentProduct = users.get(i);
-                    return currentProduct.getId().equals(id);
-                })
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + id));
+
+    private void checkExisting(long id)  {
+        boolean isExisting = users.containsKey(id);
+        if (!isExisting) {
+            throw new IllegalArgumentException("User not found with id: " + id);
+        }
     }
 
 }
